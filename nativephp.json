@@ -29,5 +29,38 @@
     },
     "events": [
         "NativePHP\\Network\\Events\\NetworkStatusChanged"
-    ]
+    ],
+    "supernative": {
+        "label": "Network",
+        "description": "Whether the phone is online, and how",
+        "provider": "Native\\Mobile\\Providers\\NetworkServiceProvider",
+        "free": true,
+        "values": [
+            {
+                "path": "network.online",
+                "label": "Online",
+                "type": "bool",
+                "sample": true,
+                "permission": null,
+                "fallback": true,
+                "read": "\\Native\\Mobile\\Facades\\Network::status()?->connected"
+            },
+            {
+                "path": "network.type",
+                "label": "Connection",
+                "type": "text",
+                "sample": "wifi",
+                "permission": null,
+                "fallback": "",
+                "read": "\\Native\\Mobile\\Facades\\Network::status()?->type"
+            }
+        ],
+        "actions": [],
+        "permissions": {
+            "ios": {},
+            "android": [
+                "android.permission.ACCESS_NETWORK_STATE"
+            ]
+        }
+    }
 }
