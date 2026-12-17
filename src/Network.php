@@ -31,7 +31,7 @@ class Network
         // the next call asks the app again, as nothing is stored.
         if (! is_string($result)) {
             if (function_exists('nativephp_can') && nativephp_can('Network.Status')) {
-                throw new NetworkStatusFailedException('The app gave no answer to [Network.Status].');
+                throw NetworkStatusFailedException::noAnswer();
             }
 
             throw NetworkNotAvailableException::notInThisBuild();
@@ -40,11 +40,11 @@ class Network
         $decoded = json_decode($result);
 
         if (! $decoded instanceof stdClass) {
-            throw new NetworkStatusFailedException('The app answered [Network.Status] with something that is not a network status.');
+            throw NetworkStatusFailedException::notAStatus();
         }
 
         if (isset($decoded->error)) {
-            throw new NetworkStatusFailedException('The app refused [Network.Status]: '.(is_string($decoded->error) ? $decoded->error : json_encode($decoded->error)));
+            throw NetworkStatusFailedException::refused($decoded->error);
         }
 
         return $decoded;

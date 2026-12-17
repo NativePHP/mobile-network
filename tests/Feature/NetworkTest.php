@@ -117,19 +117,17 @@ describe('from every PHP', function () {
         expect($status->connected)->toBeTrue()
             ->and($status->type)->toBe('ethernet')
             ->and(array_column(FakeRuntime::$calls, 'method'))->toBe(['Network.Status']);
-    })->with([
-        'a PHP child' => [fn (Closure $code) => asPhpChild($code)],
-        'a task' => [fn (Closure $code) => withMarks(laneMarks('task.php'), $code)],
-        'a job' => [fn (Closure $code) => asJobWorker($code)],
-    ]);
+    })->with('workers');
 
     it('fails as loudly in a worker as in the app', function (Closure $as) {
         FakeRuntime::without('Network.Status');
 
         expect(thrownBy(fn () => $as(fn () => Network::status())))->toBeInstanceOf(NetworkNotAvailableException::class);
-    })->with([
-        'a PHP child' => [fn (Closure $code) => asPhpChild($code)],
-        'a task' => [fn (Closure $code) => withMarks(laneMarks('task.php'), $code)],
-        'a job' => [fn (Closure $code) => asJobWorker($code)],
-    ]);
+    })->with('workers');
 });
+
+dataset('workers', [
+    'a PHP child' => [fn (Closure $code) => asPhpChild($code)],
+    'a task' => [fn (Closure $code) => withMarks(laneMarks('task.php'), $code)],
+    'a job' => [fn (Closure $code) => asJobWorker($code)],
+]);
