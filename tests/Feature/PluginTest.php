@@ -32,11 +32,8 @@ describe('the manifest', function () {
             ->and($plugin->declaredSources())->toBe(['NetworkFunctions.swift'])
             ->and($plugin->infoPlist())->toBe([])
             ->and($plugin->components())->toBe([])
-            ->and(array_column($plugin->bridgeFunctions(), 'ios', 'name'))->toBe(['Network.Status' => 'NetworkFunctions.Status']);
-
-        foreach ($plugin->declaredSources() as $source) {
-            expect($plugin->sourceRoot().'/'.$source)->toBeFile();
-        }
+            ->and(array_column($plugin->bridgeFunctions(), 'ios', 'name'))->toBe(['Network.Status' => 'NetworkFunctions.Status'])
+            ->and($plugin->sourceRoot().'/NetworkFunctions.swift')->toBeFile();
     });
 
     it('has a class in the Swift for each bridge function', function () {

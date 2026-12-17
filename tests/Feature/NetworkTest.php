@@ -6,22 +6,18 @@ use NativePHP\Network\Facades\Network;
 use NativePHP\Network\Network as NetworkService;
 use SuperNative\Desktop\Tests\Support\FakeRuntime;
 
-it('asks the native code for the status with no parameters', function () {
+beforeEach(function () {
     FakeRuntime::respondTo('Network.Status', ['connected' => true, 'type' => 'wifi', 'isExpensive' => false, 'isConstrained' => false]);
-
-    Network::status();
-
-    expect(FakeRuntime::$calls)->toBe([['method' => 'Network.Status', 'params' => []]]);
 });
 
-it('asks again on every call', function () {
-    FakeRuntime::respondTo('Network.Status', ['connected' => true, 'type' => 'wifi', 'isExpensive' => false, 'isConstrained' => false]);
-
-    Network::status();
+it('asks the native code again on every call, with no parameters', function () {
     Network::status();
     Network::status();
 
-    expect(FakeRuntime::callsTo('Network.Status'))->toHaveCount(3);
+    expect(FakeRuntime::$calls)->toBe([
+        ['method' => 'Network.Status', 'params' => []],
+        ['method' => 'Network.Status', 'params' => []],
+    ]);
 });
 
 it('returns the status as an object with the four properties of mobile', function (array $answer) {
@@ -110,24 +106,22 @@ describe('failing loudly', function () {
 
 describe('from every PHP', function () {
     it('reads the status from a PHP child, a task and a job, with the one bridge call and nothing forwarded', function (Closure $as) {
-        FakeRuntime::respondTo('Network.Status', ['connected' => true, 'type' => 'ethernet', 'isExpensive' => false, 'isConstrained' => false]);
-
         $status = $as(fn () => Network::status());
 
         expect($status->connected)->toBeTrue()
-            ->and($status->type)->toBe('ethernet')
+            ->and($status->type)->toBe('wifi')
             ->and(array_column(FakeRuntime::$calls, 'method'))->toBe(['Network.Status']);
     })->with('workers');
 
     it('fails as loudly in a worker as in the app', function (Closure $as) {
         FakeRuntime::without('Network.Status');
 
-        expect(thrownBy(fn () => $as(fn () => Network::status())))->toBeInstanceOf(NetworkNotAvailableException::class);
+        expect(fn () => $as(fn () => Network::status()))->toThrow(NetworkNotAvailableException::class);
     })->with('workers');
 });
 
 dataset('workers', [
-    'a PHP child' => [fn (Closure $code) => asPhpChild($code)],
+    'a PHP child' => [asPhpChild(...)],
     'a task' => [fn (Closure $code) => withMarks(laneMarks('task.php'), $code)],
-    'a job' => [fn (Closure $code) => asJobWorker($code)],
+    'a job' => [asJobWorker(...)],
 ]);
