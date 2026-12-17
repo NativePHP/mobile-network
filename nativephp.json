@@ -25,6 +25,12 @@
             "pods": []
         }
     },
+    "macos": {
+        "source_path": "resources/ios",
+        "sources": [
+            "NetworkFunctions.swift"
+        ]
+    },
     "events": [],
     "supernative": {
         "label": "Network",

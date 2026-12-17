@@ -28,21 +28,7 @@ enum NetworkFunctions {
             ]
 
             monitor.pathUpdateHandler = { path in
-                let isConnected = path.status == .satisfied
-                result["connected"] = isConnected
-                result["isExpensive"] = path.isExpensive
-                result["isConstrained"] = path.isConstrained
-
-                // Determine connection type
-                var connectionType = "unknown"
-                if path.usesInterfaceType(.wifi) {
-                    connectionType = "wifi"
-                } else if path.usesInterfaceType(.cellular) {
-                    connectionType = "cellular"
-                } else if path.usesInterfaceType(.wiredEthernet) {
-                    connectionType = "ethernet"
-                }
-                result["type"] = connectionType
+                result = NetworkFunctions.status(of: path)
 
                 semaphore.signal()
             }
@@ -57,4 +43,38 @@ enum NetworkFunctions {
             return result
         }
     }
+
+    // The answer for one path, apart from the monitor, so that a test
+    // may hand it a stand-in, as a path has no public initialiser.
+    // Wi-Fi goes before cellular, and cellular before Ethernet.
+    static func status(of path: NetworkPathReading) -> [String: Any] {
+        // Determine connection type
+        var connectionType = "unknown"
+        if path.usesInterfaceType(.wifi) {
+            connectionType = "wifi"
+        } else if path.usesInterfaceType(.cellular) {
+            connectionType = "cellular"
+        } else if path.usesInterfaceType(.wiredEthernet) {
+            connectionType = "ethernet"
+        }
+
+        return [
+            "connected": path.status == .satisfied,
+            "type": connectionType,
+            "isExpensive": path.isExpensive,
+            "isConstrained": path.isConstrained
+        ]
+    }
 }
+
+// What the status reads of a path. A path of the system has all of
+// it, and a test gives its own stand-ins the same four members,
+// to check the answers for paths that it cannot make itself.
+protocol NetworkPathReading {
+    var status: NWPath.Status { get }
+    var isExpensive: Bool { get }
+    var isConstrained: Bool { get }
+    func usesInterfaceType(_ type: NWInterface.InterfaceType) -> Bool
+}
+
+extension NWPath: NetworkPathReading {}

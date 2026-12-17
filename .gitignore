@@ -3,5 +3,7 @@ composer.lock
 .DS_Store
 .idea
 *.cache
+/.build/
+/.swiftpm/
 /composer.local.json
 /composer.local.lock
