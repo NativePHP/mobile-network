@@ -19,9 +19,9 @@ struct StatusOnThisMacTests {
         #expect(["wifi", "ethernet", "cellular", "unknown"].contains(status["type"] as? String ?? ""))
     }
 
-    @Test("Answers as the system's own path reads, well inside the two seconds")
-    func matchesThePath() throws {
-        let path = try #require(currentPath())
+    @Test("Answers as the system's own path reads, well inside the two seconds", .timeLimit(.minutes(1)))
+    func matchesThePath() async throws {
+        let path = try #require(await NWPathMonitor().first { _ in true })
         let started = Date()
         let status = try NetworkFunctions.Status().execute(parameters: [:])
 
@@ -37,41 +37,5 @@ struct StatusOnThisMacTests {
         let status = try NetworkFunctions.Status().execute(parameters: ["surface": 3, "anything": "else"])
 
         #expect(Set(status.keys) == ["connected", "type", "isExpensive", "isConstrained"])
-    }
-
-    /// The first path that a monitor of the test's own reports, or nil
-    /// when none arrives in two seconds, which is the time the code
-    /// under test waits for its own monitor, before it gives up.
-    private func currentPath() -> NWPath? {
-        let monitor = NWPathMonitor()
-        let arrived = DispatchSemaphore(value: 0)
-        let box = PathBox()
-
-        monitor.pathUpdateHandler = { path in
-            box.set(path)
-            arrived.signal()
-        }
-
-        monitor.start(queue: DispatchQueue(label: "NetworkPluginTests"))
-        _ = arrived.wait(timeout: .now() + 2.0)
-        monitor.cancel()
-
-        return box.get()
-    }
-}
-
-/// Holds the path the monitor's queue hands over, so the test's own
-/// thread may read it once the wait is over, as both of them may
-/// touch it at the same time when the path arrives very late.
-private final class PathBox: @unchecked Sendable {
-    private let lock = NSLock()
-    private var path: NWPath?
-
-    func set(_ path: NWPath) {
-        lock.withLock { self.path = self.path ?? path }
-    }
-
-    func get() -> NWPath? {
-        lock.withLock { path }
     }
 }

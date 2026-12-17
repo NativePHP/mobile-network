@@ -18,38 +18,24 @@ struct PathStandIn: NetworkPathReading {
 
 @Suite("The answer for a path")
 struct StatusMappingTests {
-    @Test("Has the four keys of mobile, with their types")
+    @Test("Has the four keys of mobile")
     func keys() {
-        let status = NetworkFunctions.status(of: PathStandIn(interfaces: [.wifi]))
-
-        #expect(Set(status.keys) == ["connected", "type", "isExpensive", "isConstrained"])
-        #expect(status["connected"] as? Bool == true)
-        #expect(status["type"] as? String == "wifi")
-        #expect(status["isExpensive"] as? Bool == false)
-        #expect(status["isConstrained"] as? Bool == false)
+        #expect(Set(NetworkFunctions.status(of: PathStandIn()).keys) == ["connected", "type", "isExpensive", "isConstrained"])
     }
 
-    @Test("Names the type of the interface the path uses", arguments: [
-        (NWInterface.InterfaceType.wifi, "wifi"),
-        (.wiredEthernet, "ethernet"),
-        (.cellular, "cellular"),
-        (.loopback, "unknown"),
-        (.other, "unknown"),
+    @Test("Names the interface the path uses, Wi-Fi before cellular, and cellular before Ethernet", arguments: [
+        ([NWInterface.InterfaceType.wifi], "wifi"),
+        ([.wiredEthernet], "ethernet"),
+        ([.cellular], "cellular"),
+        ([.loopback], "unknown"),
+        ([.other], "unknown"),
+        ([], "unknown"),
+        ([.wiredEthernet, .wifi], "wifi"),
+        ([.wiredEthernet, .cellular], "cellular"),
+        ([.cellular, .wifi], "wifi"),
     ])
-    func type(interface: NWInterface.InterfaceType, type: String) {
-        #expect(NetworkFunctions.status(of: PathStandIn(interfaces: [interface]))["type"] as? String == type)
-    }
-
-    @Test("Takes Wi-Fi before cellular, and cellular before Ethernet")
-    func precedence() {
-        #expect(NetworkFunctions.status(of: PathStandIn(interfaces: [.wiredEthernet, .wifi]))["type"] as? String == "wifi")
-        #expect(NetworkFunctions.status(of: PathStandIn(interfaces: [.wiredEthernet, .cellular]))["type"] as? String == "cellular")
-        #expect(NetworkFunctions.status(of: PathStandIn(interfaces: [.cellular, .wifi]))["type"] as? String == "wifi")
-    }
-
-    @Test("Is unknown for a path with no interface")
-    func noInterface() {
-        #expect(NetworkFunctions.status(of: PathStandIn(status: .unsatisfied))["type"] as? String == "unknown")
+    func type(interfaces: [NWInterface.InterfaceType], type: String) {
+        #expect(NetworkFunctions.status(of: PathStandIn(interfaces: interfaces))["type"] as? String == type)
     }
 
     @Test("Counts only a satisfied path as connected", arguments: [

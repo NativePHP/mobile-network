@@ -67,9 +67,6 @@ enum NetworkFunctions {
     }
 }
 
-// What the status reads of a path. A path of the system has all of
-// it, and a test gives its own stand-ins the same four members,
-// to check the answers for paths that it cannot make itself.
 protocol NetworkPathReading {
     var status: NWPath.Status { get }
     var isExpensive: Bool { get }
