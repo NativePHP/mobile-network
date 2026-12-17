@@ -6,8 +6,17 @@
          cacheDirectory=".phpunit.cache"
 >
     <testsuites>
-        <testsuite name="Plugin">
-            <directory>tests</directory>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
         </testsuite>
     </testsuites>
+    <source>
+        <include>
+            <directory>src</directory>
+        </include>
+    </source>
+    <php>
+        <env name="APP_ENV" value="testing"/>
+        <env name="CACHE_STORE" value="array"/>
+    </php>
 </phpunit>

@@ -6,7 +6,7 @@ Network connectivity status monitoring for NativePHP Mobile applications.
 
 @verbatim
 <code-snippet name="Network Status" lang="php">
-use Native\Mobile\Facades\Network;
+use NativePHP\Network\Facades\Network;
 
 $status = Network::status();
 if ($status) {

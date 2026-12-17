@@ -10,30 +10,31 @@
         }
     ],
     "require": {
-        "php": "^8.2",
-        "nativephp/mobile": "^3.0 || ^4.0"
+        "php": "^8.4",
+        "illuminate/support": "^12.0|^13.0",
+        "supernative/desktop": "*"
     },
     "require-dev": {
-        "orchestra/testbench": "^10.0",
-        "pestphp/pest": "^2.7|^3.0|^4.0"
-    },
-    "scripts": {
-        "test": "pest"
-    },
-    "config": {
-        "allow-plugins": {
-            "pestphp/pest-plugin": true
-        }
+        "orchestra/testbench": "^10.0|^11.0",
+        "pestphp/pest": "^3.8|^4.0"
     },
     "autoload": {
         "psr-4": {
-            "Native\\Mobile\\Providers\\": "src/"
+            "Native\\Mobile\\Providers\\": "src/",
+            "NativePHP\\Network\\": "src/"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "Tests\\": "tests/"
+            "NativePHP\\Network\\Tests\\": "tests/",
+            "SuperNative\\Desktop\\Tests\\": "vendor/supernative/desktop/tests/"
         }
+    },
+    "scripts": {
+        "test": [
+            "pest",
+            "pest -c phpunit.outside.xml"
+        ]
     },
     "extra": {
         "laravel": {
@@ -44,5 +45,12 @@
         "nativephp": {
             "manifest": "nativephp.json"
         }
-    }
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
 }

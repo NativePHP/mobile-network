@@ -1,32 +1,19 @@
 <?php
 
-namespace Tests;
+namespace NativePHP\Network\Tests;
 
-use Native\Mobile\NativeServiceProvider;
 use Native\Mobile\Providers\NetworkServiceProvider;
-use Orchestra\Testbench\TestCase as BaseTestCase;
+use SuperNative\Desktop\Tests\TestCase as DesktopTestCase;
 
 /**
- * Bootstraps a minimal Laravel app (Testbench) with the NativePHP core
- * provider — which loads the nativephp_call() polyfill — plus this plugin's
- * provider. The bridge tests assert the PHP → native contract (facade call →
- * bridge function + payload) via the FakeBridge, without a device.
+ * Desktop's own test case, with this plugin registered, so a test boots
+ * the app as desktop's tests do, and the bridge is answered from the
+ * fake runtime which every test of desktop's own facades runs on.
  */
-abstract class TestCase extends BaseTestCase
+abstract class TestCase extends DesktopTestCase
 {
-    protected function getPackageProviders($app)
+    protected function getPackageProviders($app): array
     {
-        return [
-            NativeServiceProvider::class,
-            NetworkServiceProvider::class,
-        ];
-    }
-
-    protected function getEnvironmentSetUp($app)
-    {
-        $app['config']->set('nativephp.app_id', 'com.test.app');
-        $app['config']->set('nativephp.version', '1.0.0');
-        $app['config']->set('nativephp.version_code', 1);
-        $app['config']->set('app.name', 'Test App');
+        return [...parent::getPackageProviders($app), NetworkServiceProvider::class];
     }
 }

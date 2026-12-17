@@ -39,7 +39,7 @@
                 "sample": true,
                 "permission": null,
                 "fallback": true,
-                "read": "\\Native\\Mobile\\Facades\\Network::status()?->connected"
+                "read": "\\NativePHP\\Network\\Facades\\Network::status()?->connected"
             },
             {
                 "path": "network.type",
@@ -48,7 +48,7 @@
                 "sample": "wifi",
                 "permission": null,
                 "fallback": "",
-                "read": "\\Native\\Mobile\\Facades\\Network::status()?->type"
+                "read": "\\NativePHP\\Network\\Facades\\Network::status()?->type"
             }
         ],
         "actions": [],
