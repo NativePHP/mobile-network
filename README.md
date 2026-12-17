@@ -12,6 +12,56 @@ The Network API provides cross-platform network connectivity status detection, i
 composer require nativephp/mobile-network
 ```
 
+## Desktop
+
+This branch adapts the plugin for [SuperNative Desktop](https://nativephp.com/docs/desktop/3/getting-started/introduction) apps. It will change before the stable release.
+
+### Installing on desktop
+
+Require the `desktop` branch and register the plugin. Your app's next build includes it:
+
+```shell
+composer require nativephp/mobile-network:dev-desktop
+php artisan native:plugin:register nativephp/mobile-network
+```
+
+### How desktop differs
+
+`status()` returns the same object as on mobile, with the same four properties, and the rest of this page applies, apart from these differences.
+
+**The namespace.** The facade is `NativePHP\Network\Facades\Network`, in place of `Native\Mobile\Facades\Network`. The service provider keeps its name, so an app's `plugins()` list does not change:
+
+```php
+use NativePHP\Network\Facades\Network;
+
+$status = Network::status();
+
+if ($status->connected && ! $status->isExpensive) {
+    $this->syncAllData();
+}
+```
+
+**It fails loudly.** Where mobile returns `null`, desktop throws. Outside your app, and in a build made before you registered the plugin, `status()` throws a `NetworkNotAvailableException`, whose message says what to do. When your app cannot answer, such as while it quits, `status()` throws a `NetworkStatusFailedException`. Both are in `NativePHP\Network\Exceptions`.
+
+**It works from a job, an async task and a child process.** Each call goes straight to your app's native code, so `status()` answers there as it does in your app's own PHP.
+
+**The connection type.** `type` is `wifi` or `ethernet` for those connections, and `unknown` for any other connection, or when there is none. `cellular` only appears for a cellular connection of the computer's own. `isExpensive` and `isConstrained` say how the operating system rates the connection: metered, or set to use less data.
+
+**Testing.** Your tests run outside the app, where `status()` throws, and the helpers under [Testing](#testing), such as `withWifi()`, are mobile's. If you would like to fake the status in a test, you may use the facade's `shouldReceive()`:
+
+```php
+use NativePHP\Network\Facades\Network;
+
+Network::shouldReceive('status')->andReturn((object) [
+    'connected' => false,
+    'type' => 'unknown',
+    'isExpensive' => false,
+    'isConstrained' => false,
+]);
+```
+
+**JavaScript.** Mobile's JavaScript API is not on desktop yet. Call `Network::status()` from PHP.
+
 ## Usage
 
 ### PHP (Livewire/Blade)
