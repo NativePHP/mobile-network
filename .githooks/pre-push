@@ -1,0 +1,23 @@
+#!/bin/sh
+
+# The gate a branch should pass before it leaves the machine. It
+# runs the checks of `composer qa` but not the formatting, as
+# a hook that edits files under a push is worse than none.
+#
+# Skip it with `git push --no-verify`.
+
+set -e
+
+if ! HOMEBREW_NO_AUTO_UPDATE=1 brew bundle check >/dev/null 2>&1; then
+    echo "pre-push: the Brewfile is not satisfied. Run: brew bundle" >&2
+    exit 1
+fi
+
+echo "pre-push: pint"
+vendor/bin/pint --test
+
+echo "pre-push: analyse"
+composer analyse
+
+echo "pre-push: test"
+composer test

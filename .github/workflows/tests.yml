@@ -2,9 +2,9 @@ name: tests
 
 on:
   push:
-    branches: [main]
+    branches: [desktop]
   pull_request:
-    branches: [main]
+    branches: [desktop]
 
 permissions:
   contents: read
@@ -13,9 +13,62 @@ jobs:
   pest:
     runs-on: ubuntu-latest
 
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.4', '8.5']
+
+    name: Pest (PHP ${{ matrix.php }})
+
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer:v2
+
+      - name: Find Composer's cache folder
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer's downloads
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-php-${{ matrix.php }}-${{ hashFiles('composer.json') }}
+          restore-keys: composer-${{ runner.os }}-php-${{ matrix.php }}-
+
+      # Desktop and its core are not on Packagist yet. Composer reads
+      # them from the URLs these variables hold, and COMPOSER_AUTH
+      # lets it into them, as the two repositories are private.
+      - name: Point Composer at desktop and core
+        env:
+          DESKTOP_REPOSITORY_URL: ${{ vars.DESKTOP_REPOSITORY_URL }}
+          CORE_REPOSITORY_URL: ${{ vars.CORE_REPOSITORY_URL }}
+        run: |
+          composer config repositories.desktop vcs "${DESKTOP_REPOSITORY_URL:?is not set}"
+          composer config repositories.core vcs "${CORE_REPOSITORY_URL:?is not set}"
+
+      - name: Install dependencies
+        env:
+          COMPOSER_AUTH: ${{ secrets.COMPOSER_AUTH }}
+        run: composer update --prefer-dist --no-interaction --no-progress
+
+      - name: Run Pest
+        run: composer test:php
+
+  phpstan:
+    runs-on: ubuntu-latest
+
+    name: PHPStan
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -24,34 +77,42 @@ jobs:
           coverage: none
           tools: composer:v2
 
-      # nativephp/mobile v4 is not a stable Packagist release yet, and this
-      # suite needs its FakeBridge testing classes. Resolve the core from the
-      # public mobile-air repo's main branch (dev-main) — the same override
-      # test-plugins.sh applies locally. The default GITHUB_TOKEN is used only
-      # to avoid GitHub API rate limits while reading the public repo.
-      - name: Point Composer at the v4 core (dev-main)
+      - name: Find Composer's cache folder
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer's downloads
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-php-8.4-${{ hashFiles('composer.json') }}
+          restore-keys: composer-${{ runner.os }}-php-8.4-
+
+      - name: Point Composer at desktop and core
+        env:
+          DESKTOP_REPOSITORY_URL: ${{ vars.DESKTOP_REPOSITORY_URL }}
+          CORE_REPOSITORY_URL: ${{ vars.CORE_REPOSITORY_URL }}
         run: |
-          composer config repositories.nativephp-mobile vcs https://github.com/nativephp/mobile-air
-          composer config minimum-stability dev
-          composer config prefer-stable true
-          composer config github-oauth.github.com "${{ secrets.GITHUB_TOKEN }}"
-          composer require "nativephp/mobile:dev-main" --no-update --no-interaction
+          composer config repositories.desktop vcs "${DESKTOP_REPOSITORY_URL:?is not set}"
+          composer config repositories.core vcs "${CORE_REPOSITORY_URL:?is not set}"
 
       - name: Install dependencies
+        env:
+          COMPOSER_AUTH: ${{ secrets.COMPOSER_AUTH }}
         run: composer update --prefer-dist --no-interaction --no-progress
 
-      - name: Run Pest
-        run: vendor/bin/pest
+      - name: Run PHPStan
+        run: composer analyse:php
 
   pint:
     runs-on: ubuntu-latest
 
+    name: Pint
+
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
 
-      # Pint is a standalone formatter — it needs no project vendor/, so this
-      # job skips composer entirely.
       - name: Setup PHP with Pint
         uses: shivammathur/setup-php@v2
         with:
@@ -61,3 +122,30 @@ jobs:
 
       - name: Check code style
         run: pint --test
+
+  swift:
+    runs-on: macos-26
+
+    name: Swift
+
+    env:
+      # Xcode 26.3, the one the plugin is checked with locally. As
+      # warnings fail the build, a newer Swift which warns more
+      # waits for this line to change instead of failing CI.
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install SwiftLint
+        run: brew bundle
+
+      - name: Run SwiftLint
+        run: swiftlint lint --strict
+
+      - name: Build with warnings as errors
+        run: swift build --build-tests
+
+      - name: Run Swift tests
+        run: swift test

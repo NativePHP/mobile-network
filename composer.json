@@ -15,6 +15,8 @@
         "supernative/desktop": "*"
     },
     "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.32",
         "orchestra/testbench": "^10.0|^11.0",
         "pestphp/pest": "^3.8|^4.0"
     },
@@ -31,10 +33,51 @@
         }
     },
     "scripts": {
+        "qa": [
+            "@format",
+            "@analyse",
+            "@test"
+        ],
+        "format": [
+            "@format:php",
+            "@format:mac"
+        ],
+        "format:php": "pint",
+        "format:mac": "swiftlint --fix --quiet",
+        "analyse": [
+            "@analyse:php",
+            "@analyse:mac"
+        ],
+        "analyse:php": "phpstan analyse --memory-limit=1G",
+        "analyse:mac": [
+            "Composer\\Config::disableProcessTimeout",
+            "swiftlint lint --strict --quiet",
+            "swift build --build-tests"
+        ],
         "test": [
+            "@test:php",
+            "@test:mac"
+        ],
+        "test:php": [
             "pest",
             "pest -c phpunit.outside.xml"
+        ],
+        "test:mac": [
+            "Composer\\Config::disableProcessTimeout",
+            "swift test"
         ]
+    },
+    "scripts-descriptions": {
+        "qa": "Format, analyse, then run every suite.",
+        "format": "Format both halves: Pint, then SwiftLint's autocorrect.",
+        "format:php": "Run Pint over the plugin.",
+        "format:mac": "Fix the SwiftLint violations that correct themselves. Needs SwiftLint from Homebrew.",
+        "analyse": "Analyse both halves: PHPStan, then SwiftLint and the Swift compiler.",
+        "analyse:php": "Run PHPStan over src/.",
+        "analyse:mac": "Run SwiftLint strictly and build the native code and its tests with Swift warnings as errors. Needs SwiftLint from Homebrew.",
+        "test": "Run every suite: PHP, then the native code.",
+        "test:php": "Run both Pest suites: the plugin on desktop's fake runtime, then outside the app, as an app's own tests run it.",
+        "test:mac": "Build the native code and run its Swift tests."
     },
     "extra": {
         "laravel": {
@@ -47,6 +90,7 @@
         }
     },
     "config": {
+        "sort-packages": true,
         "allow-plugins": {
             "pestphp/pest-plugin": true
         }

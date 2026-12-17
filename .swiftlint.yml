@@ -1,0 +1,55 @@
+# Desktop's rules, as this plugin's Swift compiles into its shell.
+included:
+  - resources/ios
+  - tests/Mac
+  - Package.swift
+
+opt_in_rules:
+  - contains_over_first_not_nil
+  - empty_count
+  - empty_string
+  - explicit_init
+  - first_where
+  - last_where
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - overridden_super_call
+  - prefer_self_in_static_references
+  - redundant_nil_coalescing
+  - toggle_bool
+  - unneeded_parentheses_in_closure_argument
+
+disabled_rules:
+  - trailing_comma
+  - file_length
+  - type_body_length
+  - function_body_length
+  - cyclomatic_complexity
+  - nesting
+
+line_length:
+  warning: 140
+  error: 200
+  ignores_comments: true
+  ignores_urls: true
+
+identifier_name:
+  min_length: 1
+  # The C entry points carry the symbol name the extension links
+  # against, so a Swift name matching its @_cdecl string is the
+  # point of them rather than a capitalised slip.
+  excluded:
+    - NativePHPCall
+    - NativePHPCan
+    - NativeElement_RegisterRegion
+    - NativeElement_UnregisterRegion
+    - NativeElement_PostTreeUpdate
+    - NativeElement_PostTreeUpdateForSurface
+    - NativeUI_RegisterRegion
+    - NativeUI_UnregisterRegion
+
+large_tuple:
+  warning: 3
+
+function_parameter_count:
+  warning: 8
