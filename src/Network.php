@@ -43,6 +43,13 @@ class Network
             throw NetworkStatusFailedException::notAStatus();
         }
 
+        // The app refuses in mobile's shape, a status of "error" with
+        // a message, or in desktop's shorter shape, that names its
+        // reason under one "error" key, which is checked below.
+        if (($decoded->status ?? null) === 'error') {
+            throw NetworkStatusFailedException::refused($decoded->message ?? $decoded->code ?? 'no reason given');
+        }
+
         if (isset($decoded->error)) {
             throw NetworkStatusFailedException::refused($decoded->error);
         }

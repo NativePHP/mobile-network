@@ -77,6 +77,12 @@ describe('failing loudly', function () {
         expect(fn () => Network::status())->toThrow(NetworkStatusFailedException::class, 'The app refused [Network.Status]: The app is quitting.');
     });
 
+    it('throws with the message when the app refuses in mobile\'s shape', function () {
+        FakeRuntime::respondTo('Network.Status', ['status' => 'error', 'code' => 'QUITTING', 'message' => 'The app is quitting.', 'data' => null]);
+
+        expect(fn () => Network::status())->toThrow(NetworkStatusFailedException::class, 'The app refused [Network.Status]: The app is quitting.');
+    });
+
     it('throws for an answer that is not a status, where mobile returns null', function (string $answer) {
         FakeRuntime::respondVerbatimTo('Network.Status', fn () => $answer);
 
